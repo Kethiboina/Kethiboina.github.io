@@ -241,7 +241,7 @@
     document.getElementById("hero-email-cta").setAttribute("href", `mailto:${profile.email}`);
     document.getElementById("hero-cert-name").textContent = certification.name;
     document.getElementById("hero-cert-issuer").textContent = certification.issuer;
-    document.getElementById("footer-location-line").textContent = `Based in ${profile.location} · Open to connect via email or phone.`;
+    document.getElementById("footer-location-line").textContent = `Based in ${profile.location}.`;
     document.getElementById("footer-copyright").textContent = `© 2026 ${profile.name} · ${profile.title}`;
 
     // Contact chips with one-click copy
