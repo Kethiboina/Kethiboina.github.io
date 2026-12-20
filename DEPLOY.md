@@ -7,9 +7,9 @@ Your website files are pre-configured for **`https://kethiboinasunil.github.io/`
 ---
 
 ## Step 1: Create the GitHub Repository
-1. Sign in to GitHub as **`Kethiboinasunil`** (or make sure the repo name matches `<your-username>.github.io`).
+1. Sign in to GitHub as **`KethiboinaSunil`** (or make sure the repo name matches `<your-username>.github.io`).
 2. Open https://github.com/new
-3. Set **Repository name** to: `Kethiboinasunil.github.io`
+3. Set **Repository name** to: `KethiboinaSunil.github.io`
 4. Set visibility to **Public** and leave *"Add a README"* unchecked.
 5. Click **Create repository**.
 
@@ -22,7 +22,7 @@ git init
 git branch -M main
 git add .
 git commit -m "Launch kethiboinasunil.github.io"
-git remote add origin https://github.com/Kethiboinasunil/Kethiboinasunil.github.io.git
+git remote add origin https://github.com/KethiboinaSunil/KethiboinaSunil.github.io.git
 git push -u origin main
 ```
 
