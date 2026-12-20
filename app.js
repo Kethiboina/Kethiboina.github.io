@@ -53,6 +53,7 @@
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.profile && Array.isArray(parsed.summary)) {
+          if (!Array.isArray(parsed.experience)) parsed.experience = [];
           return parsed;
         }
       }
@@ -459,8 +460,45 @@
     `;
   }
 
+  function renderExperience() {
+    const list = state.data.experience || [];
+    const section = document.getElementById("experience");
+    const navLink = document.getElementById("nav-experience");
+    const container = document.getElementById("experience-list");
+
+    const hasItems = list.length > 0;
+    section.hidden = !hasItems;
+    navLink.hidden = !hasItems;
+    if (!hasItems) {
+      container.innerHTML = "";
+      return;
+    }
+
+    container.innerHTML = list.map((exp) => {
+      const meta = [exp.period, exp.location].filter(Boolean).join(" · ");
+      const bullets = Array.isArray(exp.highlights) ? exp.highlights.filter(Boolean) : [];
+      return `
+        <article class="exp-card">
+          <div class="exp-card-header">
+            <div>
+              <h3>${escapeHtml(exp.role)}</h3>
+              <p class="exp-company">${escapeHtml(exp.company)}</p>
+            </div>
+            ${meta ? `<span class="exp-meta">${escapeHtml(meta)}</span>` : ""}
+          </div>
+          ${bullets.length ? `
+            <ul class="exp-highlights">
+              ${bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}
+            </ul>
+          ` : ""}
+        </article>
+      `;
+    }).join("");
+  }
+
   function renderClassicResume() {
     const { profile, summary, skillGroups, education, certification, projects } = state.data;
+    const experience = state.data.experience || [];
     const classicSkillOrder = ["languages", "databases", "ides", "servers", "integration", "web"];
     const classicSkills = classicSkillOrder
       .map((id) => skillGroups.find((g) => g.id === id))
@@ -518,6 +556,25 @@
         </ul>
       </section>
 
+      ${experience.length ? `
+      <section class="rs-section">
+        <h2>Experience</h2>
+        ${experience.map((exp) => `
+          <div class="rs-exp-item">
+            <div class="rs-exp-head">
+              <span>${escapeHtml(exp.role)} — ${escapeHtml(exp.company)}</span>
+              <span>${escapeHtml([exp.period, exp.location].filter(Boolean).join(" · "))}</span>
+            </div>
+            ${Array.isArray(exp.highlights) && exp.highlights.length ? `
+              <ul class="rs-list">
+                ${exp.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
+              </ul>
+            ` : ""}
+          </div>
+        `).join("")}
+      </section>
+      ` : ""}
+
       <section class="rs-section">
         <h2>Technical Skills</h2>
         <ul class="rs-skills-grid">
@@ -548,14 +605,37 @@
     `;
   }
 
+  function renderEditLists() {
+    const expListEl = document.getElementById("edit-exp-list");
+    const projListEl = document.getElementById("edit-proj-list");
+    if (!expListEl || !projListEl) return;
+
+    const exps = state.data.experience || [];
+    expListEl.innerHTML = exps.map((exp) => `
+      <div class="edit-item-row">
+        <span><strong>${escapeHtml(exp.role)}</strong> — ${escapeHtml(exp.company)}</span>
+        <button type="button" class="edit-remove-btn" data-remove-exp="${escapeHtml(exp.id)}">Remove</button>
+      </div>
+    `).join("");
+
+    projListEl.innerHTML = (state.data.projects || []).map((proj) => `
+      <div class="edit-item-row">
+        <span>${escapeHtml(proj.title)}</span>
+        <button type="button" class="edit-remove-btn" data-remove-proj="${escapeHtml(proj.id)}">Remove</button>
+      </div>
+    `).join("");
+  }
+
   function renderAll() {
     renderHeroAndMeta();
+    renderExperience();
     renderCapabilities();
     renderArchitecture();
     renderSkills();
     renderProjects();
     renderEducationAndCert();
     renderClassicResume();
+    renderEditLists();
   }
 
   /* ==========================================================================
@@ -611,12 +691,28 @@
     document.getElementById("f-bio").value = profile.bio || "";
     document.getElementById("f-linkedin").value = profile.linkedin || "";
     document.getElementById("f-github").value = profile.github || "";
+    renderEditLists();
     document.getElementById("edit-drawer").hidden = false;
     document.getElementById("f-name").focus();
   }
 
   function closeEditDrawer() {
     document.getElementById("edit-drawer").hidden = true;
+  }
+
+  function downloadDataJs() {
+    const header = `/**\n * Updated resume data for ${state.data.profile.name}.\n * Replace data.js in your GitHub repository to publish changes live.\n */\n`;
+    const body = `window.DEFAULT_RESUME_DATA = ${JSON.stringify(state.data, null, 2)};\n`;
+    const blob = new Blob([header + body], { type: "application/javascript;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "data.js";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    showToast("Downloaded updated data.js");
   }
 
   function exportJson() {
@@ -680,6 +776,27 @@
         openProjectModal(projBtn.getAttribute("data-project-id"));
         return;
       }
+
+      // Remove experience / project in editor
+      const remExp = target.closest("[data-remove-exp]");
+      if (remExp) {
+        const id = remExp.getAttribute("data-remove-exp");
+        state.data.experience = (state.data.experience || []).filter((e) => e.id !== id);
+        saveData();
+        renderAll();
+        showToast("Experience entry removed");
+        return;
+      }
+
+      const remProj = target.closest("[data-remove-proj]");
+      if (remProj) {
+        const id = remProj.getAttribute("data-remove-proj");
+        state.data.projects = (state.data.projects || []).filter((p) => p.id !== id);
+        saveData();
+        renderAll();
+        showToast("Project removed");
+        return;
+      }
     });
 
     // Theme toggle & Visual Style switcher
@@ -705,8 +822,9 @@
     document.getElementById("print-btn").addEventListener("click", handlePrint);
     document.getElementById("resume-print-btn").addEventListener("click", handlePrint);
 
-    // Export JSON
+    // Export JSON & Download data.js
     document.getElementById("download-json-btn").addEventListener("click", exportJson);
+    document.getElementById("download-datajs-btn").addEventListener("click", downloadDataJs);
 
     // Skill search
     const searchInput = document.getElementById("skill-search");
@@ -752,6 +870,46 @@
       renderAll();
       closeEditDrawer();
       showToast("Profile & resume updated");
+    });
+
+    // Add new experience entry inside editor
+    document.getElementById("add-exp-btn").addEventListener("click", () => {
+      const roleInput = document.getElementById("f-exp-role");
+      const companyInput = document.getElementById("f-exp-company");
+      const periodInput = document.getElementById("f-exp-period");
+      const locationInput = document.getElementById("f-exp-location");
+      const highlightsInput = document.getElementById("f-exp-highlights");
+
+      const role = roleInput.value.trim();
+      const company = companyInput.value.trim();
+      if (!role || !company) {
+        showToast("Please enter both a job title and company name");
+        return;
+      }
+
+      const highlights = highlightsInput.value
+        .split("\n")
+        .map((line) => line.replace(/^[-•*]\s*/, "").trim())
+        .filter(Boolean);
+
+      if (!Array.isArray(state.data.experience)) state.data.experience = [];
+      state.data.experience.unshift({
+        id: `exp-${Date.now()}`,
+        role,
+        company,
+        period: periodInput.value.trim(),
+        location: locationInput.value.trim(),
+        highlights
+      });
+
+      roleInput.value = "";
+      companyInput.value = "";
+      periodInput.value = "";
+      locationInput.value = "";
+      highlightsInput.value = "";
+      saveData();
+      renderAll();
+      showToast(`Added "${role}" at ${company}`);
     });
 
     // Add new project inside editor

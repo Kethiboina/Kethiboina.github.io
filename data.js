@@ -17,6 +17,7 @@ window.DEFAULT_RESUME_DATA = {
     github: "",
     availability: "Available for MuleSoft Developer opportunities"
   },
+  experience: [],
   certification: {
     name: "MuleSoft Certified Developer – Level 1 (Mule 4)",
     shortName: "MCD Level 1",

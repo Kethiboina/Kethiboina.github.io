@@ -60,6 +60,7 @@
       </a>
 
       <nav class="main-nav" aria-label="Section navigation">
+        <a href="#experience" id="nav-experience" hidden>Experience</a>
         <a href="#capabilities">Capabilities</a>
         <a href="#architecture">Architecture</a>
         <a href="#skills">Skills</a>
@@ -214,6 +215,21 @@
               <span>API Manager</span>
             </div>
           </aside>
+        </div>
+      </section>
+
+      <!-- Work Experience (shown automatically once entries are added) -->
+      <section id="experience" class="section" hidden>
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-eyebrow">Work Experience</span>
+              <h2>Professional Experience</h2>
+              <p class="section-desc">Roles, responsibilities, and MuleSoft integration deliveries.</p>
+            </div>
+          </div>
+
+          <div class="experience-list" id="experience-list"></div>
         </div>
       </section>
 
@@ -440,9 +456,46 @@
         <div class="drawer-divider"></div>
 
         <div class="drawer-subhead">
-          <h4>Add a New Project</h4>
-          <span class="micro-label">Optional</span>
+          <h4>Work Experience</h4>
+          <span class="micro-label">Live &amp; Printable</span>
         </div>
+
+        <div id="edit-exp-list" class="edit-item-list"></div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="f-exp-role">Job Title / Role</label>
+            <input type="text" id="f-exp-role" placeholder="e.g. MuleSoft Developer" />
+          </div>
+          <div class="form-group">
+            <label for="f-exp-company">Company</label>
+            <input type="text" id="f-exp-company" placeholder="e.g. Acme Tech" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="f-exp-period">Duration</label>
+            <input type="text" id="f-exp-period" placeholder="e.g. Jan 2025 – Present" />
+          </div>
+          <div class="form-group">
+            <label for="f-exp-location">Location</label>
+            <input type="text" id="f-exp-location" placeholder="e.g. Hyderabad / Remote" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="f-exp-highlights">Highlights (one per line)</label>
+          <textarea id="f-exp-highlights" rows="3" placeholder="Built REST APIs in Mule 4&#10;Applied API Manager policies&#10;Integrated Oracle DB and Anypoint MQ"></textarea>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="add-exp-btn">Add Experience</button>
+
+        <div class="drawer-divider"></div>
+
+        <div class="drawer-subhead">
+          <h4>Projects</h4>
+          <span class="micro-label">Add / Remove</span>
+        </div>
+
+        <div id="edit-proj-list" class="edit-item-list"></div>
 
         <div class="form-group">
           <label for="f-proj-title">Project Title</label>
@@ -457,6 +510,14 @@
           <input type="text" id="f-proj-tags" placeholder="Mule 4, RAML, DataWeave, MySQL" />
         </div>
         <button type="button" class="btn btn-secondary btn-sm" id="add-project-btn">Add Project to Resume</button>
+
+        <div class="drawer-divider"></div>
+
+        <div class="drawer-publish-box">
+          <strong>Publish changes to your live site:</strong>
+          <p>Browser edits save locally for preview. Download <code>data.js</code> and replace it in your GitHub repo to make updates visible to everyone.</p>
+          <button type="button" class="btn btn-secondary btn-sm" id="download-datajs-btn">Download Updated data.js</button>
+        </div>
 
         <div class="drawer-footer">
           <button type="button" class="btn btn-ghost btn-sm" id="reset-data-btn">Reset to Original PDF</button>
