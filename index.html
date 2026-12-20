@@ -397,126 +397,258 @@
         </button>
       </div>
 
+      <div class="editor-tabs" role="tablist" aria-label="Edit resume sections">
+        <button type="button" class="editor-tab active" role="tab" aria-selected="true" data-editor-tab="profile">Profile</button>
+        <button type="button" class="editor-tab" role="tab" aria-selected="false" data-editor-tab="experience">Experience</button>
+        <button type="button" class="editor-tab" role="tab" aria-selected="false" data-editor-tab="skills">Skills</button>
+        <button type="button" class="editor-tab" role="tab" aria-selected="false" data-editor-tab="projects">Projects</button>
+        <button type="button" class="editor-tab" role="tab" aria-selected="false" data-editor-tab="education">Edu &amp; Cert</button>
+      </div>
+
       <form id="edit-profile-form" class="drawer-body">
-        <p class="drawer-hint">Changes are saved in your browser (<code>localStorage</code>) and update both the interactive profile and printable resume immediately.</p>
+        <p class="drawer-hint">Edit <strong>every section</strong> of your resume here. Preview saves locally in your browser; download <code>data.js</code> to publish live on GitHub Pages.</p>
 
-        <div class="form-group">
-          <label for="f-name">Full Name</label>
-          <input type="text" id="f-name" name="name" required />
-        </div>
-
-        <div class="form-row">
+        <!-- TAB: Profile & Summary -->
+        <div class="editor-pane active" data-editor-pane="profile">
           <div class="form-group">
-            <label for="f-title">Title</label>
-            <input type="text" id="f-title" name="title" required />
+            <label for="f-name">Full Name</label>
+            <input type="text" id="f-name" name="name" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-title">Title</label>
+              <input type="text" id="f-title" name="title" required />
+            </div>
+            <div class="form-group">
+              <label for="f-location">Location</label>
+              <input type="text" id="f-location" name="location" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-email">Email</label>
+              <input type="email" id="f-email" name="email" required />
+            </div>
+            <div class="form-group">
+              <label for="f-phone">Phone</label>
+              <input type="text" id="f-phone" name="phone" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="f-headline">Tagline</label>
+            <input type="text" id="f-headline" name="headline" />
+          </div>
+
+          <div class="form-group">
+            <label for="f-availability">Availability Status</label>
+            <input type="text" id="f-availability" name="availability" />
+          </div>
+
+          <div class="form-group">
+            <label for="f-bio">Hero Summary</label>
+            <textarea id="f-bio" name="bio" rows="3"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-linkedin">LinkedIn URL (optional)</label>
+              <input type="url" id="f-linkedin" name="linkedin" placeholder="https://linkedin.com/in/..." />
+            </div>
+            <div class="form-group">
+              <label for="f-github">GitHub URL (optional)</label>
+              <input type="url" id="f-github" name="github" placeholder="https://github.com/..." />
+            </div>
+          </div>
+
+          <div class="drawer-divider"></div>
+
+          <div class="drawer-subhead">
+            <h4>Profile Summary Points</h4>
+            <span class="micro-label">Add / Remove</span>
+          </div>
+
+          <div id="edit-summary-list" class="edit-item-list"></div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-sum-title">Heading</label>
+              <input type="text" id="f-sum-title" placeholder="e.g. CI/CD &amp; DevOps" />
+            </div>
+            <div class="form-group">
+              <label for="f-sum-cat">Category</label>
+              <select id="f-sum-cat" class="form-select">
+                <option value="platform">Platform &amp; Governance</option>
+                <option value="flow">Flow &amp; Components</option>
+                <option value="connectors">Connectors &amp; Messaging</option>
+                <option value="design">API Design &amp; Transform</option>
+              </select>
+            </div>
           </div>
           <div class="form-group">
-            <label for="f-location">Location</label>
-            <input type="text" id="f-location" name="location" required />
+            <label for="f-sum-desc">Description</label>
+            <textarea id="f-sum-desc" rows="2" placeholder="Describe your hands-on experience..."></textarea>
           </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="add-summary-btn">Add Summary Point</button>
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label for="f-email">Email</label>
-            <input type="email" id="f-email" name="email" required />
+        <!-- TAB: Work Experience -->
+        <div class="editor-pane" data-editor-pane="experience" hidden>
+          <div class="drawer-subhead">
+            <h4>Work Experience</h4>
+            <span class="micro-label">Auto-shown when added</span>
           </div>
-          <div class="form-group">
-            <label for="f-phone">Phone</label>
-            <input type="text" id="f-phone" name="phone" required />
+
+          <div id="edit-exp-list" class="edit-item-list"></div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-exp-role">Job Title / Role</label>
+              <input type="text" id="f-exp-role" placeholder="e.g. MuleSoft Developer" />
+            </div>
+            <div class="form-group">
+              <label for="f-exp-company">Company</label>
+              <input type="text" id="f-exp-company" placeholder="e.g. Acme Tech" />
+            </div>
           </div>
-        </div>
-
-        <div class="form-group">
-          <label for="f-headline">Tagline</label>
-          <input type="text" id="f-headline" name="headline" />
-        </div>
-
-        <div class="form-group">
-          <label for="f-availability">Availability Status</label>
-          <input type="text" id="f-availability" name="availability" />
-        </div>
-
-        <div class="form-group">
-          <label for="f-bio">Hero Summary</label>
-          <textarea id="f-bio" name="bio" rows="4"></textarea>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="f-linkedin">LinkedIn URL (optional)</label>
-            <input type="url" id="f-linkedin" name="linkedin" placeholder="https://linkedin.com/in/..." />
-          </div>
-          <div class="form-group">
-            <label for="f-github">GitHub URL (optional)</label>
-            <input type="url" id="f-github" name="github" placeholder="https://github.com/..." />
-          </div>
-        </div>
-
-        <div class="drawer-divider"></div>
-
-        <div class="drawer-subhead">
-          <h4>Work Experience</h4>
-          <span class="micro-label">Live &amp; Printable</span>
-        </div>
-
-        <div id="edit-exp-list" class="edit-item-list"></div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="f-exp-role">Job Title / Role</label>
-            <input type="text" id="f-exp-role" placeholder="e.g. MuleSoft Developer" />
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-exp-period">Duration</label>
+              <input type="text" id="f-exp-period" placeholder="e.g. Jan 2025 – Present" />
+            </div>
+            <div class="form-group">
+              <label for="f-exp-location">Location</label>
+              <input type="text" id="f-exp-location" placeholder="e.g. Hyderabad / Remote" />
+            </div>
           </div>
           <div class="form-group">
-            <label for="f-exp-company">Company</label>
-            <input type="text" id="f-exp-company" placeholder="e.g. Acme Tech" />
+            <label for="f-exp-highlights">Highlights (one per line)</label>
+            <textarea id="f-exp-highlights" rows="4" placeholder="Built REST APIs in Mule 4&#10;Applied API Manager policies&#10;Integrated Oracle DB and Anypoint MQ"></textarea>
           </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="add-exp-btn">Add Experience</button>
         </div>
-        <div class="form-row">
+
+        <!-- TAB: Technical Skills -->
+        <div class="editor-pane" data-editor-pane="skills" hidden>
+          <div class="drawer-subhead">
+            <h4>Technical Skills</h4>
+            <span class="micro-label">Edit Any Group</span>
+          </div>
+
+          <div id="edit-skills-list" class="edit-skills-list"></div>
+
+          <div class="drawer-divider"></div>
+
+          <div class="drawer-subhead">
+            <h4>Add a New Skill Category</h4>
+            <span class="micro-label">Optional</span>
+          </div>
           <div class="form-group">
-            <label for="f-exp-period">Duration</label>
-            <input type="text" id="f-exp-period" placeholder="e.g. Jan 2025 – Present" />
+            <label for="f-skill-cat">Category Name</label>
+            <input type="text" id="f-skill-cat" placeholder="e.g. Cloud &amp; CI/CD" />
           </div>
           <div class="form-group">
-            <label for="f-exp-location">Location</label>
-            <input type="text" id="f-exp-location" placeholder="e.g. Hyderabad / Remote" />
+            <label for="f-skill-items">Skills (comma-separated)</label>
+            <input type="text" id="f-skill-items" placeholder="Jenkins, GitHub Actions, Maven, MUnit" />
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="add-skill-group-btn">Add Skill Category</button>
+        </div>
+
+        <!-- TAB: Projects -->
+        <div class="editor-pane" data-editor-pane="projects" hidden>
+          <div class="drawer-subhead">
+            <h4>Projects</h4>
+            <span class="micro-label">Add / Remove</span>
+          </div>
+
+          <div id="edit-proj-list" class="edit-item-list"></div>
+
+          <div class="form-group">
+            <label for="f-proj-title">Project Title</label>
+            <input type="text" id="f-proj-title" placeholder="e.g. Order Sync API (Mule 4)" />
+          </div>
+          <div class="form-group">
+            <label for="f-proj-type">Label / Type</label>
+            <input type="text" id="f-proj-type" placeholder="e.g. Production API / POC" />
+          </div>
+          <div class="form-group">
+            <label for="f-proj-summary">Project Description</label>
+            <textarea id="f-proj-summary" rows="3" placeholder="Briefly describe what you built..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="f-proj-tags">Technologies (comma-separated)</label>
+            <input type="text" id="f-proj-tags" placeholder="Mule 4, RAML, DataWeave, MySQL" />
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="add-project-btn">Add Project to Resume</button>
+        </div>
+
+        <!-- TAB: Education & Certification -->
+        <div class="editor-pane" data-editor-pane="education" hidden>
+          <div class="drawer-subhead">
+            <h4>Education</h4>
+            <span class="micro-label">Add / Remove</span>
+          </div>
+
+          <div id="edit-edu-list" class="edit-item-list"></div>
+
+          <div class="form-group">
+            <label for="f-edu-degree">Degree</label>
+            <input type="text" id="f-edu-degree" placeholder="e.g. Master of Computer Applications (MCA)" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-edu-inst">University / College</label>
+              <input type="text" id="f-edu-inst" placeholder="Institution &amp; city" />
+            </div>
+            <div class="form-group">
+              <label for="f-edu-short">Short Badge</label>
+              <input type="text" id="f-edu-short" placeholder="e.g. MCA" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="f-edu-focus">Note / Year (optional)</label>
+            <input type="text" id="f-edu-focus" placeholder="e.g. 2021 – 2023" />
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="add-edu-btn">Add Education</button>
+
+          <div class="drawer-divider"></div>
+
+          <div class="drawer-subhead">
+            <h4>Primary Certification</h4>
+            <span class="micro-label">Badge &amp; Resume</span>
+          </div>
+          <div class="form-group">
+            <label for="f-cert-name">Certification Name</label>
+            <input type="text" id="f-cert-name" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-cert-issuer">Issuer</label>
+              <input type="text" id="f-cert-issuer" />
+            </div>
+            <div class="form-group">
+              <label for="f-cert-version">Version / Level</label>
+              <input type="text" id="f-cert-version" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="f-cert-highlights">Highlights (one per line)</label>
+            <textarea id="f-cert-highlights" rows="3"></textarea>
           </div>
         </div>
-        <div class="form-group">
-          <label for="f-exp-highlights">Highlights (one per line)</label>
-          <textarea id="f-exp-highlights" rows="3" placeholder="Built REST APIs in Mule 4&#10;Applied API Manager policies&#10;Integrated Oracle DB and Anypoint MQ"></textarea>
-        </div>
-        <button type="button" class="btn btn-secondary btn-sm" id="add-exp-btn">Add Experience</button>
-
-        <div class="drawer-divider"></div>
-
-        <div class="drawer-subhead">
-          <h4>Projects</h4>
-          <span class="micro-label">Add / Remove</span>
-        </div>
-
-        <div id="edit-proj-list" class="edit-item-list"></div>
-
-        <div class="form-group">
-          <label for="f-proj-title">Project Title</label>
-          <input type="text" id="f-proj-title" placeholder="e.g. Order Sync API (Mule 4)" />
-        </div>
-        <div class="form-group">
-          <label for="f-proj-summary">Project Description</label>
-          <textarea id="f-proj-summary" rows="2" placeholder="Briefly describe what you built..."></textarea>
-        </div>
-        <div class="form-group">
-          <label for="f-proj-tags">Technologies (comma-separated)</label>
-          <input type="text" id="f-proj-tags" placeholder="Mule 4, RAML, DataWeave, MySQL" />
-        </div>
-        <button type="button" class="btn btn-secondary btn-sm" id="add-project-btn">Add Project to Resume</button>
 
         <div class="drawer-divider"></div>
 
         <div class="drawer-publish-box">
-          <strong>Publish changes to your live site:</strong>
-          <p>Browser edits save locally for preview. Download <code>data.js</code> and replace it in your GitHub repo to make updates visible to everyone.</p>
-          <button type="button" class="btn btn-secondary btn-sm" id="download-datajs-btn">Download Updated data.js</button>
+          <strong>Backup &amp; Publish Live to kethiboina.github.io:</strong>
+          <p>Download <code>data.js</code> and replace it in GitHub (<strong>Add file → Upload files → Commit</strong>), or import a saved JSON backup anytime.</p>
+          <div class="drawer-publish-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="download-datajs-btn">Download data.js</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="import-json-btn">Import JSON</button>
+            <input type="file" id="import-json-input" accept=".json,application/json" hidden />
+          </div>
         </div>
 
         <div class="drawer-footer">

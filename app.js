@@ -605,10 +605,40 @@
     `;
   }
 
+  const CATEGORY_LABELS = {
+    platform: "Platform & Governance",
+    flow: "Flow & Components",
+    connectors: "Connectors & Messaging",
+    design: "API Design & Transform"
+  };
+
+  function setEditorTab(tabName) {
+    document.querySelectorAll(".editor-tab[data-editor-tab]").forEach((btn) => {
+      const active = btn.getAttribute("data-editor-tab") === tabName;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    document.querySelectorAll(".editor-pane[data-editor-pane]").forEach((pane) => {
+      pane.hidden = pane.getAttribute("data-editor-pane") !== tabName;
+    });
+  }
+
   function renderEditLists() {
+    const sumListEl = document.getElementById("edit-summary-list");
     const expListEl = document.getElementById("edit-exp-list");
+    const skillsListEl = document.getElementById("edit-skills-list");
     const projListEl = document.getElementById("edit-proj-list");
+    const eduListEl = document.getElementById("edit-edu-list");
     if (!expListEl || !projListEl) return;
+
+    if (sumListEl) {
+      sumListEl.innerHTML = (state.data.summary || []).map((s) => `
+        <div class="edit-item-row">
+          <span><strong>${escapeHtml(s.title)}</strong></span>
+          <button type="button" class="edit-remove-btn" data-remove-summary="${escapeHtml(s.id)}">Remove</button>
+        </div>
+      `).join("");
+    }
 
     const exps = state.data.experience || [];
     expListEl.innerHTML = exps.map((exp) => `
@@ -618,12 +648,33 @@
       </div>
     `).join("");
 
+    if (skillsListEl) {
+      skillsListEl.innerHTML = (state.data.skillGroups || []).map((group) => `
+        <div class="edit-skill-group">
+          <div class="edit-skill-group-head">
+            <span>${escapeHtml(group.category)}</span>
+            <button type="button" class="edit-remove-btn" data-remove-skill-group="${escapeHtml(group.id)}">Remove</button>
+          </div>
+          <textarea rows="2" data-skill-group-input="${escapeHtml(group.id)}" aria-label="${escapeHtml(group.category)} skills">${escapeHtml((group.items || []).join(", "))}</textarea>
+        </div>
+      `).join("");
+    }
+
     projListEl.innerHTML = (state.data.projects || []).map((proj) => `
       <div class="edit-item-row">
         <span>${escapeHtml(proj.title)}</span>
         <button type="button" class="edit-remove-btn" data-remove-proj="${escapeHtml(proj.id)}">Remove</button>
       </div>
     `).join("");
+
+    if (eduListEl) {
+      eduListEl.innerHTML = (state.data.education || []).map((edu) => `
+        <div class="edit-item-row">
+          <span><strong>${escapeHtml(edu.short || "EDU")}</strong> — ${escapeHtml(edu.degree)}</span>
+          <button type="button" class="edit-remove-btn" data-remove-edu="${escapeHtml(edu.id)}">Remove</button>
+        </div>
+      `).join("");
+    }
   }
 
   function renderAll() {
@@ -680,7 +731,7 @@
   }
 
   function openEditDrawer() {
-    const { profile } = state.data;
+    const { profile, certification } = state.data;
     document.getElementById("f-name").value = profile.name || "";
     document.getElementById("f-title").value = profile.title || "";
     document.getElementById("f-location").value = profile.location || "";
@@ -691,7 +742,12 @@
     document.getElementById("f-bio").value = profile.bio || "";
     document.getElementById("f-linkedin").value = profile.linkedin || "";
     document.getElementById("f-github").value = profile.github || "";
+    document.getElementById("f-cert-name").value = certification.name || "";
+    document.getElementById("f-cert-issuer").value = certification.issuer || "";
+    document.getElementById("f-cert-version").value = certification.version || "";
+    document.getElementById("f-cert-highlights").value = (certification.highlights || []).join("\n");
     renderEditLists();
+    setEditorTab("profile");
     document.getElementById("edit-drawer").hidden = false;
     document.getElementById("f-name").focus();
   }
@@ -777,7 +833,24 @@
         return;
       }
 
-      // Remove experience / project in editor
+      // Editor drawer tabs
+      const editorTabBtn = target.closest("[data-editor-tab]");
+      if (editorTabBtn) {
+        setEditorTab(editorTabBtn.getAttribute("data-editor-tab"));
+        return;
+      }
+
+      // Remove summary / experience / skill group / project / education in editor
+      const remSum = target.closest("[data-remove-summary]");
+      if (remSum) {
+        const id = remSum.getAttribute("data-remove-summary");
+        state.data.summary = (state.data.summary || []).filter((s) => s.id !== id);
+        saveData();
+        renderAll();
+        showToast("Summary point removed");
+        return;
+      }
+
       const remExp = target.closest("[data-remove-exp]");
       if (remExp) {
         const id = remExp.getAttribute("data-remove-exp");
@@ -788,6 +861,16 @@
         return;
       }
 
+      const remSkillGroup = target.closest("[data-remove-skill-group]");
+      if (remSkillGroup) {
+        const id = remSkillGroup.getAttribute("data-remove-skill-group");
+        state.data.skillGroups = (state.data.skillGroups || []).filter((g) => g.id !== id);
+        saveData();
+        renderAll();
+        showToast("Skill category removed");
+        return;
+      }
+
       const remProj = target.closest("[data-remove-proj]");
       if (remProj) {
         const id = remProj.getAttribute("data-remove-proj");
@@ -795,6 +878,16 @@
         saveData();
         renderAll();
         showToast("Project removed");
+        return;
+      }
+
+      const remEdu = target.closest("[data-remove-edu]");
+      if (remEdu) {
+        const id = remEdu.getAttribute("data-remove-edu");
+        state.data.education = (state.data.education || []).filter((ed) => ed.id !== id);
+        saveData();
+        renderAll();
+        showToast("Education entry removed");
         return;
       }
     });
@@ -822,9 +915,37 @@
     document.getElementById("print-btn").addEventListener("click", handlePrint);
     document.getElementById("resume-print-btn").addEventListener("click", handlePrint);
 
-    // Export JSON & Download data.js
+    // Export JSON, Download data.js, Import JSON
     document.getElementById("download-json-btn").addEventListener("click", exportJson);
     document.getElementById("download-datajs-btn").addEventListener("click", downloadDataJs);
+
+    const importBtn = document.getElementById("import-json-btn");
+    const importInput = document.getElementById("import-json-input");
+    importBtn.addEventListener("click", () => importInput.click());
+    importInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed || !parsed.profile || !Array.isArray(parsed.summary)) {
+            showToast("Invalid resume JSON file");
+            return;
+          }
+          if (!Array.isArray(parsed.experience)) parsed.experience = [];
+          state.data = parsed;
+          saveData();
+          renderAll();
+          openEditDrawer();
+          showToast("Resume JSON imported");
+        } catch {
+          showToast("Could not read JSON file");
+        }
+      };
+      reader.readAsText(file);
+      importInput.value = "";
+    });
 
     // Skill search
     const searchInput = document.getElementById("skill-search");
@@ -853,7 +974,7 @@
       if (e.target.id === "edit-drawer") closeEditDrawer();
     });
 
-    // Save profile changes
+    // Save all profile, skill edits & certification changes
     document.getElementById("edit-profile-form").addEventListener("submit", (e) => {
       e.preventDefault();
       state.data.profile.name = document.getElementById("f-name").value.trim() || state.data.profile.name;
@@ -866,10 +987,105 @@
       state.data.profile.bio = document.getElementById("f-bio").value.trim();
       state.data.profile.linkedin = document.getElementById("f-linkedin").value.trim();
       state.data.profile.github = document.getElementById("f-github").value.trim();
+
+      // Save Certification edits
+      state.data.certification.name = document.getElementById("f-cert-name").value.trim() || state.data.certification.name;
+      state.data.certification.issuer = document.getElementById("f-cert-issuer").value.trim();
+      state.data.certification.version = document.getElementById("f-cert-version").value.trim();
+      state.data.certification.highlights = document.getElementById("f-cert-highlights").value
+        .split("\n")
+        .map((line) => line.replace(/^[-•*]\s*/, "").trim())
+        .filter(Boolean);
+
+      // Save inline Technical Skill edits
+      document.querySelectorAll("[data-skill-group-input]").forEach((textarea) => {
+        const groupId = textarea.getAttribute("data-skill-group-input");
+        const group = (state.data.skillGroups || []).find((g) => g.id === groupId);
+        if (group) {
+          group.items = textarea.value.split(",").map((s) => s.trim()).filter(Boolean);
+        }
+      });
+
       saveData();
       renderAll();
       closeEditDrawer();
-      showToast("Profile & resume updated");
+      showToast("All resume changes saved");
+    });
+
+    // Add new Profile Summary point
+    document.getElementById("add-summary-btn").addEventListener("click", () => {
+      const titleEl = document.getElementById("f-sum-title");
+      const catEl = document.getElementById("f-sum-cat");
+      const descEl = document.getElementById("f-sum-desc");
+      const title = titleEl.value.trim();
+      const description = descEl.value.trim();
+      if (!title || !description) {
+        showToast("Enter both a heading and description");
+        return;
+      }
+      const category = catEl.value;
+      state.data.summary.push({
+        id: `sum-${Date.now()}`,
+        title,
+        category,
+        categoryLabel: CATEGORY_LABELS[category] || "Platform & Governance",
+        description
+      });
+      titleEl.value = "";
+      descEl.value = "";
+      saveData();
+      renderAll();
+      showToast(`Added "${title}"`);
+    });
+
+    // Add new Skill Category
+    document.getElementById("add-skill-group-btn").addEventListener("click", () => {
+      const catEl = document.getElementById("f-skill-cat");
+      const itemsEl = document.getElementById("f-skill-items");
+      const category = catEl.value.trim();
+      const items = itemsEl.value.split(",").map((s) => s.trim()).filter(Boolean);
+      if (!category || items.length === 0) {
+        showToast("Enter a category name and at least one skill");
+        return;
+      }
+      state.data.skillGroups.push({
+        id: `sg-${Date.now()}`,
+        category,
+        items
+      });
+      catEl.value = "";
+      itemsEl.value = "";
+      saveData();
+      renderAll();
+      showToast(`Added "${category}" skill group`);
+    });
+
+    // Add new Education entry
+    document.getElementById("add-edu-btn").addEventListener("click", () => {
+      const degEl = document.getElementById("f-edu-degree");
+      const instEl = document.getElementById("f-edu-inst");
+      const shortEl = document.getElementById("f-edu-short");
+      const focusEl = document.getElementById("f-edu-focus");
+      const degree = degEl.value.trim();
+      const institution = instEl.value.trim();
+      if (!degree || !institution) {
+        showToast("Enter both degree and institution");
+        return;
+      }
+      state.data.education.unshift({
+        id: `edu-${Date.now()}`,
+        degree,
+        institution,
+        short: shortEl.value.trim() || "DEG",
+        focus: focusEl.value.trim()
+      });
+      degEl.value = "";
+      instEl.value = "";
+      shortEl.value = "";
+      focusEl.value = "";
+      saveData();
+      renderAll();
+      showToast(`Added "${degree}"`);
     });
 
     // Add new experience entry inside editor
@@ -915,6 +1131,7 @@
     // Add new project inside editor
     document.getElementById("add-project-btn").addEventListener("click", () => {
       const titleInput = document.getElementById("f-proj-title");
+      const typeInput = document.getElementById("f-proj-type");
       const summaryInput = document.getElementById("f-proj-summary");
       const tagsInput = document.getElementById("f-proj-tags");
 
@@ -931,7 +1148,7 @@
 
       state.data.projects.push({
         id: `custom-${Date.now()}`,
-        type: "Project",
+        type: typeInput.value.trim() || "Project",
         title,
         summary,
         tags: tags.length ? tags : ["Mule 4"],
@@ -941,6 +1158,7 @@
       });
 
       titleInput.value = "";
+      typeInput.value = "";
       summaryInput.value = "";
       tagsInput.value = "";
       saveData();
