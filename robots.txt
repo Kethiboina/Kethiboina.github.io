@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kethiboinasunil.github.io/sitemap.xml
+Sitemap: https://kethiboina.github.io/KethiboinaSunil.github.io/sitemap.xml
